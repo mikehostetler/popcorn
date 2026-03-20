@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0" name="viewport">
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Jido.Agent x WASM</title>
+  </head>
+
+  <body>
+    <h1><span class="ex-initial">Jido.Agent</span> in the browser</h1>
+    <p>
+      This spike runs a tiny <code>Jido.Agent</code> inside your browser through Popcorn and WebAssembly.
+      A lightweight host process keeps the agent alive, sends it commands, and lets it supervise a child worker.
+    </p>
+    <p>
+      There is no server-side execution here. The goal is to prove the Jido process lifecycle itself works in wasm.
+    </p>
+
+    <div class="horizontal-container">
+      <div class="container">
+        <h3>Agent Lifecycle</h3>
+        <div class="controls">
+          <button id="start-agent"><b>Start agent</b></button>
+          <button id="refresh-agent">Refresh snapshot</button>
+          <button id="stop-agent">Stop agent</button>
+        </div>
+        <label for="message">Remember message</label>
+        <input id="message" type="text" value="hello from the browser" />
+        <div class="controls">
+          <button id="remember-message">Run remember_message</button>
+        </div>
+      </div>
+      <div class="container">
+        <h3>Child Worker</h3>
+        <label for="worker-label">Worker label</label>
+        <input id="worker-label" type="text" value="browser-heartbeat" />
+        <label for="worker-interval">Interval ms</label>
+        <input id="worker-interval" type="number" min="100" max="5000" step="100" value="250" />
+        <div class="controls">
+          <button id="spawn-worker">Spawn heartbeat worker</button>
+          <button id="stop-worker">Stop first worker</button>
+        </div>
+      </div>
+      <div class="container">
+        <h3>Agent Source</h3>
+        <pre class="code-block">defmodule JidoAgentWasm.DemoAgent do
+  use Jido.Agent,
+    name: "browser_agent",
+    runner: JidoAgentWasm.BrowserRunner,
+    actions: [
+      JidoAgentWasm.Actions.RememberMessage,
+      JidoAgentWasm.Actions.SpawnHeartbeatWorker
+    ],
+    schema: [
+      last_message: [type: :string, default: "nothing yet"],
+      command_count: [type: :integer, default: 0],
+      spawned_workers: [type: :integer, default: 0]
+    ]
+end
+
+# SpawnHeartbeatWorker returns a SpawnSyscall,
+# so the host process starts a supervised child process.</pre>
+      </div>
+    </div>
+    <p>
+      State: <span id="state"></span><br />
+      Time: <span id="time"></span><br />
+      Snapshot:
+    </p>
+    <pre id="result" class="result"></pre>
+    <details open>
+      <summary>Logs</summary>
+      <div class="container">
+        <button id="clear">Clear</button>
+        <pre id="logs" class="logs"></pre>
+      </div>
+    </details>
+
+    <script type="module" src="./index.js"></script>
+  </body>
+</html>

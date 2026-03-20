@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0" name="viewport">
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Jido.Action x WASM</title>
+  </head>
+
+  <body>
+    <h1><span class="ex-initial">Jido.Action</span> in the browser</h1>
+    <p>
+      This spike runs a tiny custom <code>Jido.Action</code> inside your browser
+      through Popcorn and WebAssembly. There is no server-side code execution.
+    </p>
+    <p>
+      Fill in a visitor name, choose an excitement level, and run the action to
+      see the validated result come back from BEAM code running in wasm.
+    </p>
+
+    <div class="horizontal-container">
+      <div class="container">
+        <h3>Run the Action</h3>
+        <label for="name">Visitor name</label>
+        <input id="name" type="text" value="Jido" />
+        <label for="excitement">Excitement: <output id="excitement-value">3</output></label>
+        <input id="excitement" type="range" min="1" max="6" step="1" value="3" />
+        <div class="controls">
+          <button id="run"><b>Run action</b></button>
+          <button data-type="example" data-name="Jido" data-excitement="3">Sample: Jido</button>
+          <button data-type="example" data-name="Popcorn" data-excitement="5">Sample: Popcorn</button>
+        </div>
+      </div>
+      <div class="container">
+        <h3>Action Source</h3>
+        <pre class="code-block">defmodule JidoActionWasm.Actions.CheerVisitor do
+  use Jido.Action,
+    name: "cheer_visitor",
+    description: "Formats a friendly greeting for the browser demo",
+    schema: [
+      name: [type: :string, required: true],
+      excitement: [type: :integer, default: 1]
+    ]
+
+  def run(%{name: visitor_name, excitement: excitement}, _context) do
+    clean_name = String.trim(visitor_name)
+    punctuation = String.duplicate("!", excitement)
+
+    {:ok, %{greeting: "Hello, #{clean_name}#{punctuation}"}}
+  end
+end</pre>
+      </div>
+    </div>
+    <p>
+      State: <span id="state"></span><br />
+      Time: <span id="time"></span><br />
+      Result:
+    </p>
+    <pre id="result" class="result"></pre>
+    <details open>
+      <summary>Logs</summary>
+      <div class="container">
+        <button id="clear">Clear</button>
+        <pre id="logs" class="logs"></pre>
+      </div>
+    </details>
+
+    <script type="module" src="./index.js"></script>
+  </body>
+</html>
